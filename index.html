@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamPro | Online Examination System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">Exam<span>Pro</span></div>
+    <div class="badge">ONLINE EXAMINATION</div>
+  </header>
+
+  <!-- START SCREEN -->
+  <main id="startScreen" class="screen">
+    <div class="card start-card">
+      <div class="icon">🎓</div>
+      <h1>Online Examination</h1>
+      <p>Test your knowledge with our interactive online exam.</p>
+
+      <div class="info">
+        <div><b>10</b><small>Questions</small></div>
+        <div><b>60s</b><small>Time Limit</small></div>
+        <div><b>10</b><small>Total Marks</small></div>
+      </div>
+
+      <input id="studentName" type="text" placeholder="Enter your name">
+
+      <button class="primary" onclick="startExam()">Start Exam →</button>
+    </div>
+  </main>
+
+  <!-- EXAM SCREEN -->
+  <main id="examScreen" class="exam hidden">
+
+    <div class="exam-top">
+      <div>
+        <h2>General Knowledge Test</h2>
+        <span id="welcome"></span>
+      </div>
+
+      <div class="timer">⏱ <span id="timer">60</span>s</div>
+    </div>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <div class="exam-layout">
+
+      <section class="question-card">
+        <div class="question-head">
+          <span id="questionNo"></span>
+          <span id="answeredText">0 / 10 Answered</span>
+        </div>
+
+        <h2 id="question"></h2>
+
+        <div id="options"></div>
+
+        <div class="buttons">
+          <button id="prevBtn" class="secondary" onclick="previousQuestion()">
+            ← Previous
+          </button>
+
+          <button id="nextBtn" class="primary" onclick="nextQuestion()">
+            Next →
+          </button>
+        </div>
+      </section>
+
+      <aside class="navigation">
+        <h3>Question Navigation</h3>
+        <p>Green = Answered</p>
+        <div id="questionNav"></div>
+
+        <button class="submit" onclick="confirmSubmit()">
+          Submit Exam
+        </button>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- RESULT SCREEN -->
+  <main id="resultScreen" class="screen hidden">
+    <div class="card result-card">
+
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h1>Exam Completed!</h1>
+
+      <p id="resultMessage"></p>
+
+      <div class="score">
+        <span id="score">0</span>
+        <small>/ 10</small>
+      </div>
+
+      <div class="result-grid">
+        <div>
+          <b id="correct">0</b>
+          <span>Correct</span>
+        </div>
+
+        <div>
+          <b id="wrong">0</b>
+          <span>Wrong</span>
+        </div>
+
+        <div>
+          <b id="unattempted">0</b>
+          <span>Unattempted</span>
+        </div>
+
+        <div>
+          <b id="percentage">0%</b>
+          <span>Percentage</span>
+        </div>
+      </div>
+
+      <button class="primary" onclick="restartExam()">Retake Exam ↻</button>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
