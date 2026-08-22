@@ -1,146 +1,169 @@
 const questions = [
   {
     q:"Which language is used to structure a web page?",
-    o:["CSS","HTML","JavaScript","Python"],
-    a:1
+    options:["CSS","HTML","JavaScript","Python"],
+    answer:1
   },
   {
-    q:"Which language is mainly used for web page styling?",
-    o:["HTML","CSS","Java","C++"],
-    a:1
+    q:"Which language is used for web page styling?",
+    options:["HTML","CSS","Java","C++"],
+    answer:1
   },
   {
-    q:"Which language adds interactivity to websites?",
-    o:["HTML","CSS","JavaScript","SQL"],
-    a:2
+    q:"Which language is used to add interactivity to a website?",
+    options:["HTML","CSS","JavaScript","SQL"],
+    answer:2
   },
   {
     q:"What does CPU stand for?",
-    o:[
+    options:[
       "Central Processing Unit",
       "Computer Personal Unit",
       "Central Program Utility",
       "Control Processing Unit"
     ],
-    a:0
+    answer:0
   },
   {
-    q:"Which one is a JavaScript framework/library?",
-    o:["React","MySQL","HTML","Photoshop"],
-    a:0
+    q:"Which one is a JavaScript library?",
+    options:["React","MySQL","HTML","Photoshop"],
+    answer:0
   },
   {
     q:"Which symbol is used for an ID selector in CSS?",
-    o:[".","#","@","*"],
-    a:1
+    options:[".","#","@","*"],
+    answer:1
   },
   {
     q:"Which method converts JSON into a JavaScript object?",
-    o:[
+    options:[
       "JSON.parse()",
       "JSON.object()",
       "JSON.convert()",
       "JSON.toObject()"
     ],
-    a:0
+    answer:0
   },
   {
-    q:"Which HTML tag is used to create a hyperlink?",
-    o:["<link>","<a>","<href>","<url>"],
-    a:1
+    q:"Which HTML tag creates a hyperlink?",
+    options:["<link>","<a>","<href>","<url>"],
+    answer:1
   },
   {
-    q:"Which database is commonly used with MERN stack?",
-    o:["MongoDB","Oracle","SQLite","Firebase"],
-    a:0
+    q:"Which database is commonly used with the MERN stack?",
+    options:["MongoDB","Oracle","SQLite","Firebase"],
+    answer:0
   },
   {
     q:"What does DOM stand for?",
-    o:[
+    options:[
       "Document Object Model",
       "Data Object Method",
       "Document Oriented Module",
       "Digital Object Model"
     ],
-    a:0
+    answer:0
   }
 ];
 
 let current = 0;
-let answers = Array(questions.length).fill(null);
+let selected = Array(questions.length).fill(null);
 let time = 60;
 let timer;
+let studentName = "";
 
 const $ = id => document.getElementById(id);
 
 function startExam(){
-  const name = $("studentName").value.trim();
 
-  if(!name){
+  studentName = $("name").value.trim();
+
+  if(!studentName){
     alert("Please enter your name.");
     return;
   }
 
-  $("startScreen").classList.add("hidden");
-  $("examScreen").classList.remove("hidden");
-  $("welcome").textContent = "Student: " + name;
+  $("startPage").classList.add("hidden");
+  $("examPage").classList.remove("hidden");
 
-  createNavigation();
+  $("student").textContent = "Student: " + studentName;
+
+  current = 0;
+  selected = Array(questions.length).fill(null);
+  time = 60;
+
   showQuestion();
   startTimer();
 }
 
 function startTimer(){
-  timer = setInterval(()=>{
-    time--;
-    $("timer").textContent = time;
 
-    if(time <= 10)
-      $("timer").parentElement.style.background = "#ffe1e1";
+  clearInterval(timer);
+
+  $("time").textContent = time;
+
+  timer = setInterval(() => {
+
+    time--;
+    $("time").textContent = time;
+
+    if(time <= 10){
+      $("time").parentElement.style.background = "#ffe0e0";
+    }
 
     if(time <= 0){
       clearInterval(timer);
       finishExam();
     }
+
   },1000);
 }
 
 function showQuestion(){
+
   const q = questions[current];
 
-  $("questionNo").textContent =
+  $("qNumber").textContent =
     `Question ${current + 1} of ${questions.length}`;
 
   $("question").textContent = q.q;
 
-  $("options").innerHTML = q.o.map((option,i)=>`
-    <label class="option ${answers[current] === i ? "selected":""}">
-      <input type="radio" name="answer"
-        ${answers[current] === i ? "checked":""}
-        onchange="selectAnswer(${i})">
-      ${option}
+  $("options").innerHTML = q.options.map((option,index) => `
+    <label class="option ${selected[current] === index ? "selected" : ""}">
+      <input
+        type="radio"
+        name="answer"
+        ${selected[current] === index ? "checked" : ""}
+        onchange="selectAnswer(${index})"
+      >
+      <span>${option}</span>
     </label>
   `).join("");
 
-  $("prevBtn").disabled = current === 0;
-  $("nextBtn").textContent =
-    current === questions.length - 1 ? "Finish →" : "Next →";
+  $("answered").textContent =
+    `${selected.filter(x => x !== null).length} / ${questions.length} Answered`;
 
-  $("progressBar").style.width =
+  $("progress").style.width =
     ((current + 1) / questions.length) * 100 + "%";
 
-  updateNavigation();
-  updateAnswered();
+  $("prev").disabled = current === 0;
+
+  $("next").textContent =
+    current === questions.length - 1
+      ? "Finish →"
+      : "Next →";
 }
 
 function selectAnswer(index){
-  answers[current] = index;
+
+  selected[current] = index;
   showQuestion();
 }
 
 function nextQuestion(){
+
   if(current === questions.length - 1){
-    confirmSubmit();
+    submitConfirm();
     return;
   }
 
@@ -148,93 +171,135 @@ function nextQuestion(){
   showQuestion();
 }
 
-function previousQuestion(){
+function prevQuestion(){
+
   if(current > 0){
     current--;
     showQuestion();
   }
 }
 
-function createNavigation(){
-  $("questionNav").innerHTML = questions.map((_,i)=>`
-    <button class="nav-btn" onclick="goToQuestion(${i})">
-      ${i + 1}
-    </button>
-  `).join("");
-}
+function submitConfirm(){
 
-function goToQuestion(index){
-  current = index;
-  showQuestion();
-}
+  const unanswered =
+    selected.filter(x => x === null).length;
 
-function updateNavigation(){
-  document.querySelectorAll(".nav-btn").forEach((btn,i)=>{
-    btn.classList.toggle("active",i === current);
-    btn.classList.toggle("answered",answers[i] !== null);
-  });
-}
+  let message = "Are you sure you want to submit the exam?";
 
-function updateAnswered(){
-  const answered = answers.filter(a => a !== null).length;
-  $("answeredText").textContent =
-    `${answered} / ${questions.length} Answered`;
-}
+  if(unanswered > 0){
+    message =
+      `You have ${unanswered} unanswered question(s).\n\nSubmit exam anyway?`;
+  }
 
-function confirmSubmit(){
-  const unanswered = answers.filter(a => a === null).length;
-
-  if(confirm(
-    unanswered
-      ? `You have ${unanswered} unanswered question(s). Submit anyway?`
-      : "Are you sure you want to submit the exam?"
-  )){
+  if(confirm(message)){
     finishExam();
   }
 }
 
 function finishExam(){
+
   clearInterval(timer);
 
   let correct = 0;
+  let wrong = 0;
+  let skip = 0;
 
-  answers.forEach((answer,i)=>{
-    if(answer === questions[i].a) correct++;
+  selected.forEach((answer,index) => {
+
+    if(answer === null){
+      skip++;
+    }
+    else if(answer === questions[index].answer){
+      correct++;
+    }
+    else{
+      wrong++;
+    }
+
   });
 
-  const wrong = answers.filter(
-    (answer,i)=>answer !== null && answer !== questions[i].a
-  ).length;
+  const percentage =
+    Math.round((correct / questions.length) * 100);
 
-  const unattempted = answers.filter(a => a === null).length;
-  const percentage = Math.round((correct / questions.length) * 100);
-  const passed = percentage >= 40;
+  $("examPage").classList.add("hidden");
+  $("resultPage").classList.remove("hidden");
 
-  $("examScreen").classList.add("hidden");
-  $("resultScreen").classList.remove("hidden");
+  $("resultName").textContent =
+    `Well done, ${studentName}!`;
 
   $("score").textContent = correct;
+  $("percentage").textContent = percentage + "%";
   $("correct").textContent = correct;
   $("wrong").textContent = wrong;
-  $("unattempted").textContent = unattempted;
-  $("percentage").textContent = percentage + "%";
+  $("skip").textContent = skip;
 
-  $("resultIcon").textContent = passed ? "🏆" : "📚";
-
-  $("resultMessage").textContent = passed
-    ? "Congratulations! You have passed the examination."
-    : "Keep practicing and try the examination again.";
+  showReview();
 }
 
-function restartExam(){
+function showReview(){
+
+  $("review").innerHTML = questions.map((q,index) => {
+
+    const userAnswer = selected[index];
+    const correctAnswer = q.answer;
+
+    let status;
+    let statusClass;
+
+    if(userAnswer === null){
+      status = "NOT ATTEMPTED";
+      statusClass = "skip";
+    }
+    else if(userAnswer === correctAnswer){
+      status = "CORRECT";
+      statusClass = "correct";
+    }
+    else{
+      status = "WRONG";
+      statusClass = "wrong";
+    }
+
+    const yourText =
+      userAnswer === null
+        ? "Not Attempted"
+        : q.options[userAnswer];
+
+    return `
+      <div class="review">
+
+        <h3>Q${index + 1}. ${q.q}</h3>
+
+        <div class="answer your">
+          <b>Your Answer:</b> ${yourText}
+        </div>
+
+        <div class="answer right">
+          <b>Correct Answer:</b> ${q.options[correctAnswer]}
+        </div>
+
+        <span class="status ${statusClass}">
+          ${status}
+        </span>
+
+      </div>
+    `;
+
+  }).join("");
+}
+
+function restart(){
+
+  clearInterval(timer);
+
   current = 0;
-  answers = Array(questions.length).fill(null);
+  selected = Array(questions.length).fill(null);
   time = 60;
 
-  $("resultScreen").classList.add("hidden");
-  $("startScreen").classList.remove("hidden");
-  $("studentName").value = "";
+  $("resultPage").classList.add("hidden");
+  $("startPage").classList.remove("hidden");
 
-  $("timer").textContent = time;
-  $("timer").parentElement.style.background = "#fff0f0";
+  $("name").value = "";
+
+  $("time").textContent = "60";
+  $("time").parentElement.style.background = "#fff0f0";
 }
